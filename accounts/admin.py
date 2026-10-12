@@ -25,9 +25,10 @@ class CustomUserAdmin(UserAdmin):
 
     # Layout of the "Edit user" page
     fieldsets = (
-        (None, {'fields': ('email', 'userName', 'first_Name', 'last_Name', 'role')}),
-        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser')}),
-    )
+            (None, {'fields': ('password',)}),
+            ('Personal info', {'fields': ('email', 'userName', 'first_Name', 'last_Name', 'role')}),
+            ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser')}),
+        )
 
     # Layout of the "Add user" page
     add_fieldsets = (

@@ -8,16 +8,14 @@ from .models import User, UserProfile
 def post_save_create_profile_receiver(sender, instance, created, **kwargs):
     if created:
         UserProfile.objects.get_or_create(user=instance)
-        print("User profile created")
     else:
         try:
             profile = UserProfile.objects.get(user=instance)
             profile.save()
         except UserProfile.DoesNotExist:
             UserProfile.objects.create(user=instance)
-            print("Missing user profile created")
 
 
 @receiver(pre_save, sender=User)
 def pre_save_profile_receiver(sender, instance, **kwargs):
-    print(instance.userName, "This user is being saved")
+    pass
