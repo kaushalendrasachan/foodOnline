@@ -140,11 +140,24 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+
+# Email Configuration
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': config('EMAIL_HOST'),
+            'port': config('EMAIL_PORT', cast=int),
+            'username': config('EMAIL_HOST_USER'),
+            'password': config('EMAIL_HOST_PASSWORD'),
+            'use_ssl': True,
+            'use_tls': False,
+            'timeout': 30,
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = 'foodOnline Marketplace <sujalsachan12@gmail.com>'
 
 CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
