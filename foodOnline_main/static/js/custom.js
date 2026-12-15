@@ -1,0 +1,135 @@
+document.addEventListener('DOMContentLoaded', function () {
+    const addressInput = document.getElementById('id_address');
+    if (!addressInput) return; // base.html is on every page, so skip pages without this field
+
+    // find a form field by its Django field name (tries id first, then the name attribute)
+    function getField(...names) {
+        for (const n of names) {
+            const el = document.getElementById('id_' + n) || document.querySelector('[name="' + n + '"]');
+            if (el) return el;
+        }
+        return null;
+    }
+
+    const fields = {
+        country: getField('country'),
+        state: getField('state'),
+        city: getField('city'),
+        pin: getField('pin_Code', 'pincode', 'postal_code'),
+        lat: getField('latitude'),
+        lng: getField('longitude'),
+    };
+
+    // always overwrite, so an old value never stays behind
+    function setVal(el, value) {
+        if (el) el.value = value || '';
+    }
+
+    // dropdown list shown under the address input
+    const list = document.createElement('ul');
+    Object.assign(list.style, {
+        position: 'absolute', left: 0, right: 0, zIndex: 1000, margin: 0,
+        padding: 0, listStyle: 'none', background: '#fff',
+        border: '1px solid #ddd', cursor: 'pointer', display: 'none',
+    });
+    addressInput.parentElement.style.position = 'relative';
+    addressInput.insertAdjacentElement('afterend', list);
+    addressInput.setAttribute('autocomplete', 'off');
+
+    let timer;
+    let controller;
+    const cache = {};
+
+    function render(results) {
+        list.innerHTML = '';
+        results.forEach(function (f) {
+            const p = f.properties;
+
+            // When the result IS a city (e.g. "Mumbai"), Photon has no separate city field,
+            // so the place name itself is the city.
+            const isCity = p.type === 'city' || ['city', 'town', 'village'].includes(p.osm_value);
+            const city = isCity ? p.name : (p.city || p.district || p.county || '');
+
+            // City, district, state results cover many pin codes, so don't guess one.
+            const isCoarse = isCity || ['district', 'county', 'state', 'country'].includes(p.type);
+
+            // remove duplicates like "Mumbai, Mumbai, Maharashtra"
+            const label = [...new Set(
+                [p.name, p.street, city, p.state, p.postcode].filter(Boolean)
+            )].join(', ');
+
+            const lat = f.geometry.coordinates[1].toFixed(6);
+            const lng = f.geometry.coordinates[0].toFixed(6);
+
+            const li = document.createElement('li');
+            li.textContent = label;
+            li.style.padding = '8px 12px';
+            li.addEventListener('click', async function () {
+                addressInput.value = label;
+                list.style.display = 'none';
+
+                setVal(fields.country, p.country);
+                setVal(fields.state, p.state);
+                setVal(fields.city, city);
+                setVal(fields.pin, p.postcode);
+                setVal(fields.lat, lat);
+                setVal(fields.lng, lng);
+
+                // Specific places often have no pin code in Photon, so ask Nominatim.
+                // Only runs once per selection, not while typing.
+                if (!p.postcode && !isCoarse) {
+                    try {
+                        const r = await fetch(
+                            'https://nominatim.openstreetmap.org/reverse?format=jsonv2'
+                            + '&addressdetails=1&zoom=18&accept-language=en'
+                            + '&lat=' + lat + '&lon=' + lng
+                        );
+                        const d = await r.json();
+                        const a = d.address || {};
+                        setVal(fields.pin, a.postcode);
+                        if (!city) {
+                            setVal(fields.city, a.city || a.town || a.village || a.suburb);
+                        }
+                    } catch (e) { /* leave empty so the user can type it */ }
+                }
+            });
+            list.appendChild(li);
+        });
+        list.style.display = results.length ? 'block' : 'none';
+    }
+
+    addressInput.addEventListener('input', function () {
+        clearTimeout(timer);
+        const q = addressInput.value.trim();
+        if (q.length < 3) { list.style.display = 'none'; return; }
+
+        // repeated or backspaced queries show instantly
+        if (cache[q]) { render(cache[q]); return; }
+
+        timer = setTimeout(async function () {
+            if (controller) controller.abort(); // cancel the previous slow request
+            controller = new AbortController();
+
+            // bbox limits the search to India
+            const url = 'https://photon.komoot.io/api/?lang=en&limit=10'
+                + '&bbox=68.1,6.7,97.4,35.5&q=' + encodeURIComponent(q);
+
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                const data = await res.json();
+                const results = data.features
+                    .filter(f => f.properties.countrycode === 'IN')
+                    .slice(0, 5);
+                cache[q] = results;
+                render(results);
+            } catch (err) {
+                if (err.name !== 'AbortError') console.error('Address search failed:', err);
+            }
+        }, 200);
+    });
+
+    // close the dropdown when clicking anywhere else
+    document.addEventListener('click', function (e) {
+        if (e.target !== addressInput) list.style.display = 'none';
+    });
+});

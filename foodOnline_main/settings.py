@@ -66,6 +66,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'accounts.context_processor.get_vendor',
+                'accounts.context_processor.get_google_api',
             ],
         },
     },
@@ -167,3 +168,6 @@ DEFAULT_FROM_EMAIL = 'foodOnline Marketplace <sujalsachan12@gmail.com>'
 CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
 CSRF_USE_SESSIONS = False
+
+
+GOOGLE_API_KEY = 'AIzaSyCx6yTxRZzWS4eOofoAwR6Kw8PMFpvidv4'
