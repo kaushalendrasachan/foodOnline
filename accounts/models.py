@@ -97,8 +97,8 @@ class UserProfile(models.Model):
     state = models.CharField(max_length=25,blank=True,null=True)
     city = models.CharField(max_length=25,blank=True,null=True)
     pin_Code = models.IntegerField(blank=True,null=True)
-    latitude = models.IntegerField(blank=True,null=True)
-    longitude = models.IntegerField(blank=True,null=True)
+    latitude = models.FloatField(blank=True,null=True)
+    longitude = models.FloatField(blank=True,null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     modified_at = models.DateTimeField(auto_now=True)
 
