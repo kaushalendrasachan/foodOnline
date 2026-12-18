@@ -1,5 +1,8 @@
 {% load static %}
-<div class="page-section restaurant-detail-image-section" style=" background: url({{ vendor.user_profile.cover_Photo.url }}) no-repeat scroll 0 0 / cover;">
+{% load static %}
+
+<div class="page-section restaurant-detail-image-section"
+    style="background: url('{% if vendor.user_profile.cover_Photo %}{{ vendor.user_profile.cover_Photo.url }}{% else %}{% static 'images/default-cover.PNG' %}{% endif %}') no-repeat center center / cover;">
 				<!-- Container Start -->
 				<div class="container">
 					<!-- Row Start -->
@@ -10,15 +13,21 @@
 								<div class="company-info">
 									<div class="img-holder">
 										<figure>
-											<img src="{{ vendor.user_profile.profile_Picture.url }}" alt="">
+											{% if vendor.user_profile.profile_Picture %}
+												<img src="{{ vendor.user_profile.profile_Picture.url }}" alt="">
+											{% else %}
+												<img src="{% static 'images/default-profile.PNG' %}" alt="">
+											{% endif %}
 										</figure>
 									</div>
 
 									<div class="text-holder">
 										<span class="restaurant-title">{{vendor.vendor_name}}</span>
 										<div class="text">
-											<i class="icon-location"></i>
-											<p>{{vendor.user_profile.address}}</p>
+											{% if vendor.user_profile.address %}
+												<i class="icon-location"></i>
+												<p>{{vendor.user_profile.address}}</p>
+											{% endif %}
 										</div>
 									</div>
 								</div>

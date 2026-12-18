@@ -21,6 +21,7 @@
                             <h5 class="text-uppercase">Build Your Food Menu</h5>
 							<hr>
                             <button class="btn btn-light" onclick="history.back()"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+                            <a href="{% url 'add_food' %}" class="btn btn-info float-right m-1"><i class="fa fa-plus" aria-hidden="true"></i>Add Food</a>
                             <br><br>
                             <h6>Category : <span class="text-uppercase text-success">{{category}}</span></h6>
                             <!-- <a href="#" class="btn btn-info float-right m-1"><i class="fa fa-plus" aria-hidden="true"></i>Add Food</a>
@@ -39,7 +40,14 @@
                                                     <!-- <small class="text-muted">{{food.description}}</small> -->
                                                 </a>
                                             </td>
-                                            <td><i class="fa fa-edit" aria-hidden="true"></i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="fa fa-trash text-danger" aria-hidden="true"></i></td>
+                                            <td>
+                                                {% if food.is_available %}
+                                                    <span class="badge badge-success">Available</span>
+                                                {% else %}
+                                                    <span class="badge badge-danger">Not Available</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><a href="{% url 'edit_food' food.id %}" style="color: rgb(23, 162, 184);"><i class="fa fa-edit" aria-hidden="true"></i></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'delete_food' food.id %}" onclick="return confirm('Are You Sure? You want to delete this food?')"><i class="fa fa-trash text-danger" aria-hidden="true"></i></a></td>
                                         </tr>
                                     {% endfor %}
                                     </tbody>
@@ -47,7 +55,7 @@
                             {% else %}
                                 <h5 class="text-center">No food Items Found.</h5>
                                 <div class="text-center">
-                                    <a href="#" class="btn btn-success"><i class="fa fa-plus" aria-hidden="true"></i> &nbsp;&nbsp;&nbsp; Add Food</a>
+                                    <a href="{% url 'add_food' %}" class="btn btn-info"><i class="fa fa-plus" aria-hidden="true"></i> &nbsp;&nbsp;&nbsp; Add Food</a>
                                 </div>
 
                             {% endif %}
