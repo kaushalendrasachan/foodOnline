@@ -2,6 +2,9 @@ from django.db import models
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db.models.fields.related import ForeignKey, OneToOneField
+from django.contrib.gis.db import models as gismodels
+from django.contrib.gis.geos import Point
+
 
 
 # Create your models here.
@@ -99,6 +102,7 @@ class UserProfile(models.Model):
     pin_Code = models.IntegerField(blank=True,null=True)
     latitude = models.FloatField(blank=True,null=True)
     longitude = models.FloatField(blank=True,null=True)
+    location = gismodels.PointField(blank=True, null=True, srid=4326)
     created_at = models.DateTimeField(auto_now_add=True)
     modified_at = models.DateTimeField(auto_now=True)
 
@@ -114,3 +118,8 @@ class UserProfile(models.Model):
 
 
 
+    def save(self, *args, **kwargs):
+        if self.latitude and self.longitude:
+            self.location = Point(float(self.longitude), float(self.latitude))
+            return super(UserProfile, self).save(*args, **kwargs)
+        return super(UserProfile, self).save(*args, **kwargs)
