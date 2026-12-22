@@ -20,42 +20,23 @@ class Vendor(models.Model):
 
 
     def is_open(self):
-        today = timezone.localdate().isoweekday()
+        today_date = timezone.localdate()
+        today = today_date.isoweekday()
+        current_opening_hours = OpeningHour.objects.filter(vendor=self, day=today)
+        now = datetime.now()
+        current_time = now.strftime("%H:%M:%S")
 
-        current_opening_hours = OpeningHour.objects.filter(
-            vendor=self,
-            day=today
-        )
-
-        current_time = timezone.localtime().time()
-
+        is_open = None
         for i in current_opening_hours:
-
-            if i.is_closed:
-                continue
-
-            from_hour = (i.from_hour or '').strip()
-            to_hour = (i.to_hour or '').strip()
-
-            if not from_hour or not to_hour:
-                continue
-
-            start = datetime.strptime(
-                from_hour, "%I:%M %p"
-            ).time()
-
-            end = datetime.strptime(
-                to_hour, "%I:%M %p"
-            ).time()
-
-            if start <= end:
-                if start <= current_time <= end:
-                    return True
-            else:
-                if current_time >= start or current_time <= end:
-                    return True
-
-        return False
+            if not i.is_closed:
+                start = str(datetime.strptime(i.from_hour, "%I:%M %p").time())
+                end = str(datetime.strptime(i.to_hour, "%I:%M %p").time())
+                if current_time > start and current_time < end:
+                    is_open = True
+                    break
+                else:
+                    is_open = False
+        return is_open
 
     def save(self, *args, **kwargs):
         if self.pk is not None:
