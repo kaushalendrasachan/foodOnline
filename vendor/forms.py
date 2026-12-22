@@ -1,5 +1,5 @@
 from django import forms
-from .models import Vendor
+from .models import Vendor, OpeningHour
 from accounts.validators import allow_only_image_validator
 
 class VendorForm(forms.ModelForm):
@@ -17,3 +17,9 @@ class VendorForm(forms.ModelForm):
 
     #     if password != confirm_Password:
     #         raise forms.ValidationError("Password Does Not Match!")
+
+
+class OpeningHourForm(forms.ModelForm):
+    class Meta:
+        model = OpeningHour
+        fields = ['day', 'from_hour', 'to_hour', 'is_closed']
